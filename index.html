@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="العقار - المنصة الرائدة لبيع وشراء العقارات بأفضل الأسعار. ابحث عن منزلك المثالي اليوم.">
+    <meta name="keywords" content="عقارات, شراء شقق, بيع فلل, استثمار عقاري, العقار">
+    <title>العقار | قم بشراء عقارك بأرخص سعر</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #0077B6;
+            --secondary-color: #023E8A;
+            --accent-color: #00B4D8;
+            --bg-light: #f8fbff;
+            --text-dark: #1d3557;
+            --text-muted: #6c757d;
+            --white: #ffffff;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --sidebar-width: 280px;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        [data-theme="dark"] {
+            --bg-light: #0a192f;
+            --text-dark: #e6f1ff;
+            --text-muted: #8892b0;
+            --white: #112240;
+            --glass: rgba(17, 34, 64, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            transition: var(--transition);
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            display: none;
+        }
+
+        @media (min-width: 1024px) { #cursor { display: block; } }
+
+        /* --- Preloader --- */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 5px solid var(--white);
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0; /* Changed to right for RTL */
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--white);
+            border-left: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .sidebar-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 3rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 1rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(-10px);
+        }
+
+        .sidebar-tools {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* --- Main Content Area --- */
+        main {
+            margin-right: var(--sidebar-width);
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+            background: var(--secondary-color);
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* --- Search Bar --- */
+        .search-container {
+            background: var(--glass);
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: -50px;
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .search-group {
+            flex: 1;
+            min-width: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .search-group select, .search-group input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .btn-search {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-search:hover {
+            background: var(--secondary-color);
+        }
+
+        /* --- Property Grid --- */
+        .section {
+            padding: 100px 5%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: 1s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+        }
+
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .property-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .property-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .property-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .property-info {
+            padding: 20px;
+        }
+
+        .property-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .property-meta {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            margin-top: 15px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- Timeline Story --- */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: var(--primary-color);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background: var(--white);
+            border: 4px solid var(--primary-color);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .left { left: 0; text-align: left; }
+        .right { left: 50%; text-align: right; }
+        .right::after { left: -10px; }
+
+        /* --- Dark Mode & Language Toggles --- */
+        .mode-toggle, .lang-toggle {
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            border: 1px solid #ddd;
+            text-align: center;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 1024px) {
+            .sidebar {
+                bottom: 0;
+                top: auto;
+                width: 100%;
+                height: 70px;
+                flex-direction: row;
+                padding: 0 1rem;
+                justify-content: space-around;
+                align-items: center;
+                border-top: 1px solid #eee;
+            }
+            .sidebar-logo, .sidebar-tools, .nav-links span { display: none; }
+            .nav-links { display: flex; width: 100%; justify-content: space-around; }
+            .nav-links li { margin: 0; }
+            main { margin-right: 0; margin-bottom: 70px; }
+            .hero-content h1 { font-size: 2.5rem; }
+        }
+
+        /* --- Sticky Call to Action --- */
+        .sticky-whatsapp {
+            position: fixed;
+            bottom: 90px;
+            left: 30px;
+            background: #25D366;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 999;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .sticky-whatsapp:hover { transform: scale(1.1); }
+
+        /* --- FAQ Accordion --- */
+        .faq-container { max-width: 800px; margin: 0 auto; }
+        .faq-item { background: var(--white); margin-bottom: 1rem; border-radius: 10px; overflow: hidden; }
+        .faq-header { padding: 20px; cursor: pointer; display: flex; justify-content: space-between; font-weight: 600; }
+        .faq-body { padding: 0 20px; max-height: 0; overflow: hidden; transition: 0.3s ease-out; color: var(--text-muted); }
+        .faq-item.active .faq-body { padding: 20px; max-height: 200px; }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--secondary-color);
+            color: white;
+            padding: 80px 5% 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-col h4 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 10px; opacity: 0.8; }
+        .social-links { display: flex; gap: 15px; margin-top: 20px; }
+        .social-links a { color: white; font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="preloader"><div class="loader-ring"></div></div>
+
+    <nav class="sidebar">
+        <a href="#" class="sidebar-logo">
+            <i class="fas fa-city"></i>
+            <span>العقار</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#home" class="active"><i class="fas fa-home"></i> <span>الرئيسية</span></a></li>
+            <li><a href="#properties"><i class="fas fa-building"></i> <span>العقارات</span></a></li>
+            <li><a href="#services"><i class="fas fa-concierge-bell"></i> <span>خدماتنا</span></a></li>
+            <li><a href="#pricing"><i class="fas fa-tags"></i> <span>الأسعار</span></a></li>
+            <li><a href="#contact"><i class="fas fa-envelope"></i> <span>اتصل بنا</span></a></li>
+        </ul>
+        <div class="sidebar-tools">
+            <div class="mode-toggle" id="theme-btn" title="تبديل الوضع">
+                <i class="fas fa-moon"></i>
+            </div>
+            <div class="lang-toggle" onclick="toggleLang()">
+                <span>EN</span>
+            </div>
+            <button class="btn-search" style="padding: 10px; width: 100%;">أضف عقارك +</button>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-content">
+                <h1>ابحث عن بيت أحلامك بلمسة واحدة</h1>
+                <p>نحن نوفر لك أفضل العقارات في المملكة بأقل الأسعار وأعلى جودة. تصفح آلاف العقارات الموثقة الآن.</p>
+                <div class="hero-btns">
+                    <a href="#properties" class="btn-search" style="text-decoration: none; padding: 15px 40px; display: inline-block;">ابدأ البحث</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="search-container">
+            <div class="search-group">
+                <label>المدينة</label>
+                <select>
+                    <option>الرياض</option>
+                    <option>جدة</option>
+                    <option>الدمام</option>
+                </select>
+            </div>
+            <div class="search-group">
+                <label>نوع العقار</label>
+                <select>
+                    <option>شقة</option>
+                    <option>فيلا</option>
+                    <option>أرض</option>
+                </select>
+            </div>
+            <div class="search-group">
+                <label>السعر الأقصى</label>
+                <input type="number" placeholder="مثال: 500,000">
+            </div>
+            <button class="btn-search">بحث سريع</button>
+        </div>
+
+        <section class="section visible" id="stats" style="background: var(--white); text-align: center;">
+            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 30px;">
+                <div class="stat-item">
+                    <h2 class="counter" data-target="1500">0</h2>
+                    <p>عقار مباع</p>
+                </div>
+                <div class="stat-item">
+                    <h2 class="counter" data-target="3200">0</h2>
+                    <p>عميل سعيد</p>
+                </div>
+                <div class="stat-item">
+                    <h2 class="counter" data-target="450">0</h2>
+                    <p>وكيل معتمد</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="properties" class="section">
+            <div class="section-title">
+                <h2>أحدث العقارات المضافة</h2>
+                <p>استكشف مجموعة مختارة من أفضل العروض الحالية</p>
+            </div>
+            <div class="property-grid">
+                <div class="property-card">
+                    <div class="property-img" style="background-image: url('https://picsum.photos/id/101/400/300')">
+                        <span class="badge">للبيع</span>
+                    </div>
+                    <div class="property-info">
+                        <div class="property-price">1,200,000 ر.س</div>
+                        <h3>فيلا مودرن بحي النرجس</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> الرياض، المملكة العربية السعودية</p>
+                        <div class="property-meta">
+                            <span><i class="fas fa-bed"></i> 4 غرف</span>
+                            <span><i class="fas fa-bath"></i> 3 حمام</span>
+                            <span><i class="fas fa-expand"></i> 350 م²</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="property-card">
+                    <div class="property-img" style="background-image: url('https://picsum.photos/id/102/400/300')">
+                        <span class="badge" style="background: #e63946;">للايجار</span>
+                    </div>
+                    <div class="property-info">
+                        <div class="property-price">45,000 ر.س / سنوياً</div>
+                        <h3>شقة فاخرة إطلالة بحرية</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> جدة، حي الشاطئ</p>
+                        <div class="property-meta">
+                            <span><i class="fas fa-bed"></i> 3 غرف</span>
+                            <span><i class="fas fa-bath"></i> 2 حمام</span>
+                            <span><i class="fas fa-expand"></i> 180 م²</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="property-card">
+                    <div class="property-img" style="background-image: url('https://picsum.photos/id/103/400/300')">
+                        <span class="badge">مميز</span>
+                    </div>
+                    <div class="property-info">
+                        <div class="property-price">2,500,000 ر.س</div>
+                        <h3>قصر كلاسيكي بمساحة واسعة</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> الدمام، حي الفاخرية</p>
+                        <div class="property-meta">
+                            <span><i class="fas fa-bed"></i> 6 غرف</span>
+                            <span><i class="fas fa-bath"></i> 5 حمام</span>
+                            <span><i class="fas fa-expand"></i> 800 م²</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="section">
+            <div class="section-title">
+                <h2>كيف تبدأ مع العقار؟</h2>
+                <p>رحلتك للحصول على بيت جديد تبدأ هنا</p>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item right">
+                    <h3>1. البحث والتصفية</h3>
+                    <p>استخدم محرك البحث المتقدم للوصول إلى العقار الذي يناسب احتياجاتك وميزانيتك.</p>
+                </div>
+                <div class="timeline-item left">
+                    <h3>2. المعاينة الميدانية</h3>
+                    <p>احجز موعداً لزيارة العقار على أرض الواقع ومعاينته مع أحد وكلائنا المعتمدين.</p>
+                </div>
+                <div class="timeline-item right">
+                    <h3>3. إتمام الصفقة</h3>
+                    <p>نحن نضمن لك أمان التعاملات الورقية والمالية حتى استلام المفتاح.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">
+                <h2>الأسئلة الشائعة</h2>
+            </div>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <div class="faq-header">هل جميع العقارات المعروضة موثقة؟ <i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-body">نعم، نحن نتحقق من ملكية وتراخيص كل عقار يتم إدراجه على منصتنا لضمان أمان المستخدمين.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-header">كيف يمكنني التواصل مع البائع؟ <i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-body">يمكنك الضغط على زر "تواصل" داخل صفحة العقار للتحدث مباشرة عبر واتساب أو الاتصال الهاتفي.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="section">
+            <div class="section-title">
+                <h2>تواصل معنا</h2>
+                <p>نحن هنا للرد على استفساراتكم على مدار الساعة</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px;">
+                <form id="contactForm" style="display: flex; flex-direction: column; gap: 15px;">
+                    <input type="text" placeholder="الاسم الكامل" required style="padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+                    <input type="email" placeholder="البريد الإلكتروني" required style="padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+                    <textarea placeholder="رسالتك..." rows="5" style="padding: 15px; border-radius: 8px; border: 1px solid #ddd;"></textarea>
+                    <button type="submit" class="btn-search" style="padding: 15px;">إرسال الرسالة</button>
+                </form>
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d230660.45187768852!2d46.738580550000004!3d24.72555535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e2f03890d874173%3A0xa6061717518901f!2sRiyadh%20Saudi%20Arabia!5e0!3m2!1sen!2seg!4v1700000000000!5m2!1sen!2seg" width="100%" height="300" style="border:0; border-radius: 15px;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-col">
+                <h4>عن العقار</h4>
+                <p>المنصة الأولى في الشرق الأوسط التي تجمع بين التكنولوجيا العقارية وسهولة الاستخدام لخدمة الباحثين عن سكن.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>روابط سريعة</h4>
+                <ul>
+                    <li><a href="#" style="color: white; text-decoration: none;">سياسة الخصوصية</a></li>
+                    <li><a href="#" style="color: white; text-decoration: none;">شروط الاستخدام</a></li>
+                    <li><a href="#" style="color: white; text-decoration: none;">انضم كوكيل</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>النشرة الإخبارية</h4>
+                <p>اشترك للحصول على آخر العروض</p>
+                <div style="display: flex; gap: 5px; margin-top: 15px;">
+                    <input type="email" placeholder="بريدك" style="padding: 10px; border-radius: 5px; border: none; flex: 1;">
+                    <button class="btn-search" style="padding: 10px;">اشتراك</button>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <a href="https://wa.me/123456789" class="sticky-whatsapp"><i class="fab fa-whatsapp"></i></a>
+
+    <script>
+        // 1. Preloader
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            preloader.style.opacity = '0';
+            setTimeout(() => preloader.style.display = 'none', 500);
+        });
+
+        // 2. Custom Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // 3. Hero Canvas Particles
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initCanvas();
+        for (let i = 0; i < 100; i++) particles.push(new Particle());
+        animateParticles();
+        window.addEventListener('resize', initCanvas);
+
+        // 4. Scroll Animations (Intersection Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Trigger counters if stat section
+                    if(entry.target.id === 'stats') startCounters();
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.section').forEach(section => observer.observe(section));
+
+        // 5. Statistics Counter
+        function startCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / 100;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(() => startCounters(), 20);
+                } else {
+                    counter.innerText = target;
+                }
+            });
+        }
+
+        // 6. Dark/Light Mode Toggle
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const targetTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', targetTheme);
+            themeBtn.innerHTML = targetTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        });
+
+        // 7. FAQ Accordion Logic
+        document.querySelectorAll('.faq-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const item = header.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+
+        // 8. Form Validation
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('شكراً لتواصلك معنا! سيقوم فريقنا بالرد عليك قريباً.');
+        });
+
+        // 9. Smooth Scrolling for Nav Links
+        document.querySelectorAll('.nav-links a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+                
+                // Update active state
+                document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Language toggle placeholder
+        function toggleLang() {
+            const currentDir = document.documentElement.getAttribute('dir');
+            if (currentDir === 'rtl') {
+                document.documentElement.setAttribute('dir', 'ltr');
+                document.documentElement.setAttribute('lang', 'en');
+                document.querySelector('.lang-toggle span').innerText = 'AR';
+            } else {
+                document.documentElement.setAttribute('dir', 'rtl');
+                document.documentElement.setAttribute('lang', 'ar');
+                document.querySelector('.lang-toggle span').innerText = 'EN';
+            }
+        }
+    </script>
+</body>
+</html>
